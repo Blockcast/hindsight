@@ -5086,7 +5086,8 @@ def _register_routes(app: FastAPI):
                 (world/experience). One of 'failed', 'pending', or 'done'.
             document_id: Filter to a single source document.
             entity_id: Filter to memory units linked to this entity ID (via stored
-                entity links, not text/semantic match). Combining with
+                entity links, not text/semantic match; observations also match on
+                inherited ones). Combining with
                 state='invalidated' returns no results (the archive has no links).
             tags: Optional list of tag names to filter by.
             tags_match: How to combine tags: 'any' (OR, default) or 'all' (AND) both
