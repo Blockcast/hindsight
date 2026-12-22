@@ -1202,7 +1202,7 @@ export function Constellation({
 
         // Type badge + link count
         let html = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">`;
-        html += `<span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:${nodeColor};background:${nodeColor}18;padding:2px 8px;border-radius:4px">${escapeHtml(factType)}</span>`;
+        html += `<span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:${nodeColor};background:color-mix(in srgb, ${nodeColor} 9%, transparent);padding:2px 8px;border-radius:4px">${escapeHtml(factType)}</span>`;
         html += `<span style="font-size:10px;color:${muted}">${linkCount} link${linkCount !== 1 ? "s" : ""}</span>`;
         html += `</div>`;
 
@@ -1254,7 +1254,7 @@ export function Constellation({
         if (tags.length > 0) {
           html += `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">`;
           for (const tag of tags) {
-            html += `<span style="font-size:10px;background:${nodeColor}15;color:${nodeColor};padding:2px 7px;border-radius:4px">#${escapeHtml(tag)}</span>`;
+            html += `<span style="font-size:10px;background:color-mix(in srgb, ${nodeColor} 8%, transparent);color:${nodeColor};padding:2px 7px;border-radius:4px">#${escapeHtml(tag)}</span>`;
           }
           html += `</div>`;
         }
