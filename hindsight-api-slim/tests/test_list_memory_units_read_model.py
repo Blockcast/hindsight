@@ -132,3 +132,35 @@ async def test_detail_carries_consolidation_state(memory: MemoryEngine, request_
         assert detail["consolidated_at"] == row["consolidated_at"] is None
     finally:
         await memory.delete_bank(bank_id, request_context=request_context)
+
+
+@pytest.mark.asyncio
+@pytest.mark.memory_backend_incompatible
+async def test_list_and_detail_name_entities_in_one_order(memory: MemoryEngine, request_context: RequestContext):
+    """Both reads name a unit's entities alphabetically, not in whatever order the plan returns."""
+    bank_id = f"test-lmu-entityorder-{uuid.uuid4().hex[:8]}"
+    await memory.ensure_bank_profile(bank_id=bank_id, request_context=request_context)
+    try:
+        unit_id = uuid.uuid4()
+        # Seeded so that both insertion order and id order are the reverse of name order.
+        low, high = (uuid.UUID(prefix + uuid.uuid4().hex[8:]) for prefix in ("00000000", "ffffffff"))
+        async with memory._pool.acquire() as conn:
+            await conn.execute(
+                "INSERT INTO memory_units (id, bank_id, text, fact_type, created_at) "
+                "VALUES ($1, $2, 'Zed met Alice.', 'world', now())",
+                unit_id,
+                bank_id,
+            )
+            for entity_id, name in ((low, "Zed"), (high, "Alice")):
+                await conn.execute(
+                    "INSERT INTO entities (id, bank_id, canonical_name) VALUES ($1, $2, $3)", entity_id, bank_id, name
+                )
+                await conn.execute("INSERT INTO unit_entities (unit_id, entity_id) VALUES ($1, $2)", unit_id, entity_id)
+
+        page = await memory.list_memory_units(bank_id, limit=10, request_context=request_context)
+        detail = await memory.get_memory_unit(bank_id, str(unit_id), request_context)
+
+        assert page["items"][0]["entities"] == "Alice, Zed"
+        assert detail["entities"] == ["Alice", "Zed"]
+    finally:
+        await memory.delete_bank(bank_id, request_context=request_context)

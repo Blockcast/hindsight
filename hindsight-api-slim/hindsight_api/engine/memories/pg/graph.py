@@ -434,7 +434,8 @@ def _entity_rows_for_units_sql(
             f"AND NOT EXISTS (SELECT 1 FROM {ue} d WHERE d.unit_id = obs.id)"
         )
 
-    return f"({direct}) UNION ({inherited})"
+    # Ordered so the list and single-memory reads name a unit's entities alike.
+    return f"({direct}) UNION ({inherited}) ORDER BY canonical_name"
 
 
 async def entities_for_units(
