@@ -6,7 +6,7 @@ name: Security Scan
 # the day an advisory lands.
 #
 # Two jobs, answering two different questions:
-#   scan-published  — do the images users are running right now have a fix
+#   scan-published  — does the upstream image we run in production have a fix
 #                     available? (seconds; no build)
 #   scan-next-build — would an image built from main today be clean? (one build
 #                     per runtime base; catches a regression before it reaches
@@ -21,33 +21,26 @@ permissions:
   contents: read
 
 jobs:
+  # Only the control plane: it is the one public upstream image we run. Our
+  # hindsight-api build is in a private registry, where the Harbor Security Hub
+  # sync in Blockcast/onprem-k8s (harbor-securityhub-sync.yaml) scans it.
+  # shortcut: the digest is copied from onprem-k8s paperclip/hindsight/values.yaml
+  # (controlPlane.image.tag); bump both together, or mirror the image to Harbor.
   scan-published:
-    name: Scan published ${{ matrix.image }} (${{ matrix.platform }})
+    name: Scan the deployed control plane
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        image:
-          - hindsight-api:latest
-          - hindsight-api:latest-slim
-          - hindsight:latest
-          - hindsight:latest-slim
-          - hindsight-control-plane:latest
-        platform: [linux/amd64, linux/arm64]
 
     steps:
-    - name: Scan ${{ matrix.image }}
+    - name: Scan hindsight-control-plane 1.2.0
       uses: aquasecurity/trivy-action@v0.36.0
       with:
-        image-ref: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
+        image-ref: ghcr.io/vectorize-io/hindsight-control-plane@sha256:f518803353d16e870aee930382e2eaaae965e649adba90a0b57fa4dc93bfd9a1
         scanners: vuln
         severity: HIGH,CRITICAL
         ignore-unfixed: true
         exit-code: '1'
         format: table
-      env:
-        TRIVY_PLATFORM: ${{ matrix.platform }}
 
   scan-next-build:
     name: Scan a fresh build of main (${{ matrix.target }})
