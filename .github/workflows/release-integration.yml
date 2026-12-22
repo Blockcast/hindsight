@@ -8,6 +8,7 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       id-token: write  # for PyPI trusted publishing + build-provenance attestations
       attestations: write  # for actions/attest-build-provenance (Obsidian assets)

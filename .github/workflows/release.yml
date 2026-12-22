@@ -8,7 +8,7 @@ on:
 jobs:
   release-python-packages:
     timeout-minutes: 60
-    runs-on: {group: default-tools, labels: arc-light}
+    runs-on: ubuntu-latest
     environment: pypi
     permissions:
       id-token: write
@@ -137,6 +137,7 @@ jobs:
 
   release-typescript-client:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: npm
 
     steps:
@@ -193,6 +194,7 @@ jobs:
 
   release-hindsight-all-npm:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: npm
 
     steps:
@@ -249,6 +251,7 @@ jobs:
 
   release-control-plane:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: npm
 
     steps:
@@ -318,9 +321,9 @@ jobs:
 
   release-rust-cli:
     timeout-minutes: 60
-    # The ARC pool is Linux-only. Build the Linux artifact here; platform
-    # binaries without an on-prem runner are omitted from this release.
-    runs-on: {group: default-tools, labels: arc-light}
+    # Only the Linux artifact is built; other platform binaries are deliberately
+    # omitted from this release.
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         include:
@@ -389,7 +392,7 @@ jobs:
   release-docker-images:
     timeout-minutes: 60
     name: Release Docker (${{ matrix.image_name }}${{ matrix.tag_suffix }})
-    runs-on: {group: default-tools, labels: arc-dind}
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
@@ -534,7 +537,7 @@ jobs:
 
   release-helm-chart:
     timeout-minutes: 60
-    runs-on: {group: default-tools, labels: arc-light}
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
@@ -568,7 +571,7 @@ jobs:
 
   create-github-release:
     timeout-minutes: 60
-    runs-on: {group: default-tools, labels: arc-light}
+    runs-on: ubuntu-latest
     needs: [release-python-packages, release-typescript-client, release-hindsight-all-npm, release-control-plane, release-rust-cli, release-docker-images, release-helm-chart]
     permissions:
       contents: write
