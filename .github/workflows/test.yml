@@ -13,8 +13,8 @@ concurrency:
 
 jobs:
   detect-changes:
-    # ARC runs are trusted infrastructure. Skip fork pull requests before
-    # any untrusted checkout can reach the self-hosted pool.
+    # Fork pull requests are skipped. This gate dates from the self-hosted
+    # runners; running forks on hosted runners is a separate decision.
     if: >-
       github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name == github.repository
@@ -1382,7 +1382,7 @@ jobs:
     - name: Smoke test - verify server starts
       run: |
         cd hindsight-control-plane
-        # ARC pods export HOSTNAME=<pod name>; cli.js binds to it, so pin loopback-reachable 0.0.0.0.
+        # cli.js binds to $HOSTNAME when the runner exports it, so pin loopback-reachable 0.0.0.0.
         node bin/cli.js --port 9999 --hostname 0.0.0.0 &
         SERVER_PID=$!
         sleep 5
@@ -3062,8 +3062,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' ||
       needs.detect-changes.outputs.cli == 'true' ||
       needs.detect-changes.outputs.ci == 'true')
-    # No ARM ARC pool is available; skip this platform-only check rather than
-    # falling back to a metered hosted runner.
+    # ARM checks are deliberately left disabled by the condition above.
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -4911,8 +4910,8 @@ jobs:
       needs.detect-changes.outputs.core == 'true' ||
       needs.detect-changes.outputs.embed == 'true' ||
       needs.detect-changes.outputs.ci == 'true')
-    # No Windows ARC pool is available; keep the job definition as a skipped
-    # contract instead of allocating a hosted runner.
+    # Windows checks are deliberately left disabled; the job stays as a skipped
+    # contract.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

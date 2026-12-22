@@ -494,7 +494,7 @@ re-applied after every upstream sync.
   runner groups refuse public repos (onprem-k8s#8935), so a `group: default-tools` job queues until
   GitHub cancels it. Do not point jobs back at the on-prem ARC pools.
 - **Every job needs a job-level `timeout-minutes`**, including jobs gated to upstream
-  only — onprem-k8s's `check-unbounded-self-hosted-jobs` ratchet checks statically (#40, #45).
+  only, so a hung job stops well before GitHub's 6-hour default (#40, #45).
 - Servers started in CI bind `0.0.0.0` explicitly (#41).
 - `test-hermes-compat` runs only upstream or via `workflow_dispatch` (#42).
 - Postgres `plan_cache_mode=force_custom_plan` is set as a role GUC in onprem-k8s, not in code (#44).

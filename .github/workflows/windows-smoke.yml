@@ -17,8 +17,7 @@ permissions:
 jobs:
   windows-client-smoke:
     # Don't run on forks: the job needs the org's Vertex AI credentials.
-    # No Windows ARC pool is available, so this platform-only smoke test stays
-    # explicitly skipped rather than falling back to a hosted runner.
+    # This platform-only smoke test is deliberately left disabled.
     if: github.repository == 'vectorize-io/hindsight-disabled-windows-arc'
     runs-on: ubuntu-latest
     timeout-minutes: 45

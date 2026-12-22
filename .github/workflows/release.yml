@@ -137,6 +137,7 @@ jobs:
 
   release-typescript-client:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: npm
 
     steps:
@@ -193,6 +194,7 @@ jobs:
 
   release-hindsight-all-npm:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: npm
 
     steps:
@@ -249,6 +251,7 @@ jobs:
 
   release-control-plane:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: npm
 
     steps:
@@ -318,8 +321,8 @@ jobs:
 
   release-rust-cli:
     timeout-minutes: 60
-    # The ARC pool is Linux-only. Build the Linux artifact here; platform
-    # binaries without an on-prem runner are omitted from this release.
+    # Only the Linux artifact is built; other platform binaries are deliberately
+    # omitted from this release.
     runs-on: ubuntu-latest
     strategy:
       matrix:
