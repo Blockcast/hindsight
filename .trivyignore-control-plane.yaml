@@ -7,7 +7,11 @@
 #
 # Checked on 2026-12-22 against sha256:f518803353d1: the pod runs `node server.js`
 # behind a ClusterIP with TCP probes; node links no system libssl/libcrypto
-# (only apk-tools and ssl_client do); control-plane source spawns no process.
+# (only apk-tools and ssl_client do); the server code spawns no process (the
+# npm launcher bin/cli.js does, but the pod does not run it).
+#
+# Entries match CVE and package version, not the image: re-check or delete them
+# whenever the control-plane digest in security-scan.yml changes.
 vulnerabilities:
   - id: CVE-2026-124747
     purls:
