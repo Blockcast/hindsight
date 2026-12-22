@@ -51,3 +51,20 @@ describe("TimelineView sort order", () => {
     expect(screen.getByRole("button", { name: /sortOldestFirst/ })).toBeTruthy();
   });
 });
+
+describe("TimelineView entity chips", () => {
+  it("shows a name containing a comma as one chip", () => {
+    const row = {
+      id: "a",
+      text: "acme memory",
+      occurred_start: "2026-01-12T09:00:00Z",
+      entities: "Acme, Inc.",
+      entity_names: ["Acme, Inc."],
+    };
+    render(<TimelineView data={null} filteredRows={[row]} onMemoryClick={() => {}} />);
+
+    expect(screen.getByText("Acme, Inc.")).toBeTruthy();
+    expect(screen.queryByText("Acme")).toBeNull();
+    expect(screen.queryByText("Inc.")).toBeNull();
+  });
+});

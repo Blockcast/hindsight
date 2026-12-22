@@ -50,7 +50,7 @@ export function convertHindsightGraphData(hindsightData: {
       similarity?: number;
     };
   }>;
-  table_rows?: Array<{ id: string; text: string; entities?: string; context?: string }>;
+  table_rows?: Array<{ id: string; text: string; entity_names?: string[]; context?: string }>;
 }): GraphData {
   const rowsById = new Map((hindsightData.table_rows || []).map((r) => [r.id, r]));
   const nodes: GraphNode[] = (hindsightData.nodes || []).map((n) => {

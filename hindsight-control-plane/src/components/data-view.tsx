@@ -1068,17 +1068,16 @@ export function DataView({
                                       )}
                                     </TableCell>
                                     <TableCell className="py-2">
-                                      {row.entities ? (
+                                      {row.entity_names?.length ? (
                                         <div className="flex gap-1 flex-wrap">
-                                          {row.entities
-                                            .split(", ")
+                                          {row.entity_names
                                             .slice(0, 2)
                                             .map((entity: string, i: number) => (
                                               <EntityChip key={i} entity={entity} size="xs" />
                                             ))}
-                                          {row.entities.split(", ").length > 2 && (
+                                          {row.entity_names.length > 2 && (
                                             <span className="text-[10px] text-muted-foreground">
-                                              +{row.entities.split(", ").length - 2}
+                                              +{row.entity_names.length - 2}
                                             </span>
                                           )}
                                         </div>
@@ -1572,17 +1571,14 @@ export function TimelineView({
                           {item.context}
                         </p>
                       )}
-                      {item.entities && (
+                      {item.entity_names?.length > 0 && (
                         <div className="flex gap-1 mt-1 flex-wrap">
-                          {item.entities
-                            .split(", ")
-                            .slice(0, 3)
-                            .map((entity: string, i: number) => (
-                              <EntityChip key={i} entity={entity} size="xs" />
-                            ))}
-                          {item.entities.split(", ").length > 3 && (
+                          {item.entity_names.slice(0, 3).map((entity: string, i: number) => (
+                            <EntityChip key={i} entity={entity} size="xs" />
+                          ))}
+                          {item.entity_names.length > 3 && (
                             <span className="text-[9px] text-muted-foreground">
-                              +{item.entities.split(", ").length - 3}
+                              +{item.entity_names.length - 3}
                             </span>
                           )}
                         </div>

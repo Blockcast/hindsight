@@ -2431,6 +2431,11 @@ class MemoriesExtension(Extension, ABC):
         of which carry that timestamp. See :mod:`hindsight_api.engine.time_filter`
         for the full contract a store must honour.
 
+        Each item carries its entities twice: ``"entities"``, the names joined with
+        ``", "``, and ``"entity_names": list[str]``, the same names unjoined. The
+        control plane draws entity chips from ``entity_names`` only, because a name
+        may itself contain a comma; an item without the key shows none.
+
         A store that owns its rows puts each memory's attachment ids on its item as
         ``"attachment_ids": list[str]`` (see :data:`META_ATTACHMENT_IDS`). The HTTP
         layer takes the key off and resolves the ids; it cannot read them back from

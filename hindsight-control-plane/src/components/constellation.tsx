@@ -1177,12 +1177,7 @@ export function Constellation({
         s.prevHoverIndex = idx;
         const meta = node.metadata as Record<string, any> | undefined;
         const fullText = meta?.text || node.label || node.id;
-        const entities: string[] = meta?.entities
-          ? String(meta.entities)
-              .split(",")
-              .map((e: string) => e.trim())
-              .filter(Boolean)
-          : [];
+        const entities: string[] = meta?.entity_names ?? [];
         const nodeColor = preparedNodes[idx].heatColor;
         const linkCount = preparedNodes[idx].linkCount;
         const factType = meta?.fact_type || node.group || "memory";
@@ -1242,7 +1237,7 @@ export function Constellation({
         html += `</div>`;
 
         // Entities
-        if (entities.length > 0 && !(entities.length === 1 && entities[0] === "None")) {
+        if (entities.length > 0) {
           html += `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px">`;
           for (const ent of entities) {
             html += `<span style="font-size:10px;background:${isDark ? "#27272a" : "#f4f4f5"};color:${isDark ? "#d4d4d8" : "#3f3f46"};padding:2px 7px;border-radius:4px">${escapeHtml(ent)}</span>`;

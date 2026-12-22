@@ -4092,6 +4092,12 @@ export type MemoryGraphTableRow = {
    */
   entities?: string;
   /**
+   * Entity Names
+   *
+   * Entity names, one per item; a name may contain commas
+   */
+  entity_names?: Array<string>;
+  /**
    * Document Id
    *
    * Source document ID
@@ -4312,6 +4318,12 @@ export type MemoryUnitListItem = {
    * Comma-separated canonical entity names
    */
   entities?: string;
+  /**
+   * Entity Names
+   *
+   * Entity names, one per item; a name may contain commas
+   */
+  entity_names?: Array<string>;
   /**
    * Chunk Id
    *

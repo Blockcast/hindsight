@@ -36,6 +36,8 @@ type MemoryUnitListItem struct {
 	OccurredEnd NullableString `json:"occurred_end,omitempty"`
 	// Comma-separated canonical entity names
 	Entities *string `json:"entities,omitempty"`
+	// Entity names, one per item; a name may contain commas
+	EntityNames []string `json:"entity_names,omitempty"`
 	ChunkId NullableString `json:"chunk_id,omitempty"`
 	// How many times the fact was independently seen
 	ProofCount *int32 `json:"proof_count,omitempty"`
@@ -459,6 +461,38 @@ func (o *MemoryUnitListItem) HasEntities() bool {
 // SetEntities gets a reference to the given string and assigns it to the Entities field.
 func (o *MemoryUnitListItem) SetEntities(v string) {
 	o.Entities = &v
+}
+
+// GetEntityNames returns the EntityNames field value if set, zero value otherwise.
+func (o *MemoryUnitListItem) GetEntityNames() []string {
+	if o == nil || IsNil(o.EntityNames) {
+		var ret []string
+		return ret
+	}
+	return o.EntityNames
+}
+
+// GetEntityNamesOk returns a tuple with the EntityNames field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *MemoryUnitListItem) GetEntityNamesOk() ([]string, bool) {
+	if o == nil || IsNil(o.EntityNames) {
+		return nil, false
+	}
+	return o.EntityNames, true
+}
+
+// HasEntityNames returns a boolean if a field has been set.
+func (o *MemoryUnitListItem) HasEntityNames() bool {
+	if o != nil && !IsNil(o.EntityNames) {
+		return true
+	}
+
+	return false
+}
+
+// SetEntityNames gets a reference to the given []string and assigns it to the EntityNames field.
+func (o *MemoryUnitListItem) SetEntityNames(v []string) {
+	o.EntityNames = v
 }
 
 // GetChunkId returns the ChunkId field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -952,6 +986,9 @@ func (o MemoryUnitListItem) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Entities) {
 		toSerialize["entities"] = o.Entities
+	}
+	if !IsNil(o.EntityNames) {
+		toSerialize["entity_names"] = o.EntityNames
 	}
 	if o.ChunkId.IsSet() {
 		toSerialize["chunk_id"] = o.ChunkId.Get()
