@@ -21,21 +21,35 @@ permissions:
   contents: read
 
 jobs:
-  # Only the control plane: it is the one public upstream image we run. Our
+  # Only public upstream images: the control plane and the database. Our
   # hindsight-api build is in a private registry, where the Harbor Security Hub
   # sync in Blockcast/onprem-k8s (harbor-securityhub-sync.yaml) scans it.
-  # shortcut: the digest is copied from onprem-k8s paperclip/hindsight/values.yaml
-  # (controlPlane.image.tag); bump both together, or mirror the image to Harbor.
+  # shortcut: the digests are copied from onprem-k8s paperclip/hindsight
+  # (values.yaml controlPlane.image.tag, manifests/postgresql.yaml); bump both
+  # together, or mirror the images to Harbor.
   scan-published:
-    name: Scan the deployed control plane
+    name: Scan the deployed ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - name: control plane
+          image: ghcr.io/vectorize-io/hindsight-control-plane@sha256:f518803353d16e870aee930382e2eaaae965e649adba90a0b57fa4dc93bfd9a1
+          ignorefile: .trivyignore-control-plane.yaml
+        - name: database
+          image: docker.io/pgvector/pgvector@sha256:47af0b65960b14f1c6945aa4ccae37836c632e9a6fe0eea9160936e616e5b2e9
+          ignorefile: ''
 
     steps:
-    - name: Scan hindsight-control-plane 1.2.0
+    - uses: actions/checkout@v6
+
+    - name: Scan ${{ matrix.name }}
       uses: aquasecurity/trivy-action@v0.36.0
       with:
-        image-ref: ghcr.io/vectorize-io/hindsight-control-plane@sha256:f518803353d16e870aee930382e2eaaae965e649adba90a0b57fa4dc93bfd9a1
+        image-ref: ${{ matrix.image }}
+        trivyignores: ${{ matrix.ignorefile }}
         scanners: vuln
         severity: HIGH,CRITICAL
         ignore-unfixed: true
