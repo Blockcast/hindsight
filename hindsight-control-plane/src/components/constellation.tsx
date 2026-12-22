@@ -102,6 +102,16 @@ export interface ConstellationProps {
 // Helpers
 // ============================================================================
 
+// The tooltip is built with innerHTML, so every data value in it must go through this.
+function escapeHtml(value: unknown): string {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
@@ -1192,18 +1202,18 @@ export function Constellation({
 
         // Type badge + link count
         let html = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">`;
-        html += `<span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:${nodeColor};background:${nodeColor}18;padding:2px 8px;border-radius:4px">${factType}</span>`;
+        html += `<span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:${nodeColor};background:${nodeColor}18;padding:2px 8px;border-radius:4px">${escapeHtml(factType)}</span>`;
         html += `<span style="font-size:10px;color:${muted}">${linkCount} link${linkCount !== 1 ? "s" : ""}</span>`;
         html += `</div>`;
 
         // Text
-        html += `<div style="font-size:12px;line-height:1.6;margin-bottom:8px">${fullText}</div>`;
+        html += `<div style="font-size:12px;line-height:1.6;margin-bottom:8px">${escapeHtml(fullText)}</div>`;
 
         // Metadata grid
         html += `<div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid ${isDark ? "#27272a" : "#e4e4e7"};padding-top:8px">`;
 
         if (context) {
-          html += `<div style="${rowStyle}"><span style="${labelStyle}">Context</span><span style="${valStyle}">${context}</span></div>`;
+          html += `<div style="${rowStyle}"><span style="${labelStyle}">Context</span><span style="${valStyle}">${escapeHtml(context)}</span></div>`;
         }
 
         // Format ISO timestamp as "YYYY-MM-DD HH:MM" — keeps the row compact
@@ -1214,19 +1224,19 @@ export function Constellation({
           const start = fmtTs(occurredStart);
           const end = occurredEnd ? fmtTs(occurredEnd) : null;
           const occurredDisplay = end && end !== start ? `${start} → ${end}` : start;
-          html += `<div style="${rowStyle}"><span style="${labelStyle}">Occurred</span><span style="${valStyle}">${occurredDisplay}</span></div>`;
+          html += `<div style="${rowStyle}"><span style="${labelStyle}">Occurred</span><span style="${valStyle}">${escapeHtml(occurredDisplay)}</span></div>`;
         }
 
         if (mentionedAt) {
-          html += `<div style="${rowStyle}"><span style="${labelStyle}">Mentioned</span><span style="${valStyle}">${fmtTs(mentionedAt)}</span></div>`;
+          html += `<div style="${rowStyle}"><span style="${labelStyle}">Mentioned</span><span style="${valStyle}">${escapeHtml(fmtTs(mentionedAt))}</span></div>`;
         }
 
         if (proofCount && proofCount > 1) {
-          html += `<div style="${rowStyle}"><span style="${labelStyle}">Evidence</span><span style="${valStyle}">${proofCount} sources</span></div>`;
+          html += `<div style="${rowStyle}"><span style="${labelStyle}">Evidence</span><span style="${valStyle}">${escapeHtml(proofCount)} sources</span></div>`;
         }
 
         if (documentId) {
-          html += `<div style="${rowStyle}"><span style="${labelStyle}">Document</span><span style="font-size:11px;font-family:monospace;color:${muted}">${String(documentId).slice(0, 12)}...</span></div>`;
+          html += `<div style="${rowStyle}"><span style="${labelStyle}">Document</span><span style="font-size:11px;font-family:monospace;color:${muted}">${escapeHtml(String(documentId).slice(0, 12))}...</span></div>`;
         }
 
         html += `</div>`;
@@ -1235,7 +1245,7 @@ export function Constellation({
         if (entities.length > 0 && !(entities.length === 1 && entities[0] === "None")) {
           html += `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px">`;
           for (const ent of entities) {
-            html += `<span style="font-size:10px;background:${isDark ? "#27272a" : "#f4f4f5"};color:${isDark ? "#d4d4d8" : "#3f3f46"};padding:2px 7px;border-radius:4px">${ent}</span>`;
+            html += `<span style="font-size:10px;background:${isDark ? "#27272a" : "#f4f4f5"};color:${isDark ? "#d4d4d8" : "#3f3f46"};padding:2px 7px;border-radius:4px">${escapeHtml(ent)}</span>`;
           }
           html += `</div>`;
         }
@@ -1244,13 +1254,13 @@ export function Constellation({
         if (tags.length > 0) {
           html += `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">`;
           for (const tag of tags) {
-            html += `<span style="font-size:10px;background:${nodeColor}15;color:${nodeColor};padding:2px 7px;border-radius:4px">#${tag}</span>`;
+            html += `<span style="font-size:10px;background:${nodeColor}15;color:${nodeColor};padding:2px 7px;border-radius:4px">#${escapeHtml(tag)}</span>`;
           }
           html += `</div>`;
         }
 
         // ID
-        html += `<div style="margin-top:8px;font-size:9px;font-family:monospace;color:${dimmed}">${node.id}</div>`;
+        html += `<div style="margin-top:8px;font-size:9px;font-family:monospace;color:${dimmed}">${escapeHtml(node.id)}</div>`;
 
         tip.innerHTML = html;
       }
