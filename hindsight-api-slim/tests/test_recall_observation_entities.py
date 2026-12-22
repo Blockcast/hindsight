@@ -179,6 +179,8 @@ async def test_list_memory_units_entity_filter_follows_sources(seeded):
         return {item["id"] for item in page["items"]}
 
     assert await listed("HeadClaw") == {ID_FACT, ID_OBS_INHERITED}
+    page = await engine.list_memory_units(bank_id=bank_id, entity_id=entity_ids["HeadClaw"], request_context=RC)
+    assert all("HeadClaw" in item["entities"] for item in page["items"])
     assert await listed("Reddit") == {ID_OBS_DIRECT}
 
 

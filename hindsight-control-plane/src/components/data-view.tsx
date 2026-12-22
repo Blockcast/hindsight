@@ -1564,6 +1564,11 @@ export function TimelineView({
                     <div
                       className={`ml-3 flex-1 p-2 rounded border transition-colors ${"bg-card border-border hover:border-primary/50"}`}
                     >
+                      {item.fact_type === "observation" && (
+                        <span className="text-[9px] font-semibold uppercase text-primary">
+                          {t("columnObservation")}
+                        </span>
+                      )}
                       <p className="text-xs text-foreground line-clamp-2 leading-relaxed">
                         {item.text}
                       </p>

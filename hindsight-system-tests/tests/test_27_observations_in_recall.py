@@ -52,6 +52,7 @@ async def test_listing_by_an_entity_finds_the_observations_that_inherit_it(clien
     listing = await client.memory.list_memories(observed_bank, type="observation", entity_id=berlin_id)
 
     assert [m.text for m in listing.items] == [OBSERVATION]
+    assert "Berlin" in listing.items[0].entities
     assert listing.total == 1
 
 
