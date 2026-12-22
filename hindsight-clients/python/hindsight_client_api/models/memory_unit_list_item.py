@@ -36,6 +36,7 @@ class MemoryUnitListItem(BaseModel):
     occurred_start: Optional[StrictStr] = None
     occurred_end: Optional[StrictStr] = None
     entities: Optional[StrictStr] = Field(default='', description="Comma-separated canonical entity names")
+    entity_names: Optional[List[StrictStr]] = Field(default=None, description="Entity names, one per item; a name may contain commas")
     chunk_id: Optional[StrictStr] = None
     proof_count: Optional[StrictInt] = Field(default=1, description="How many times the fact was independently seen")
     tags: Optional[List[StrictStr]] = Field(default=None, description="Tags on this memory unit")
@@ -48,7 +49,7 @@ class MemoryUnitListItem(BaseModel):
     edited_at: Optional[StrictStr] = None
     updated_at: Optional[StrictStr] = None
     source_memory_ids: Optional[List[StrictStr]] = Field(default=None, description="An observation's source facts; empty for a source fact")
-    __properties: ClassVar[List[str]] = ["id", "text", "context", "date", "fact_type", "document_id", "mentioned_at", "occurred_start", "occurred_end", "entities", "chunk_id", "proof_count", "tags", "metadata", "consolidated_at", "consolidation_failed_at", "state", "invalidation_reason", "invalidated_at", "edited_at", "updated_at", "source_memory_ids"]
+    __properties: ClassVar[List[str]] = ["id", "text", "context", "date", "fact_type", "document_id", "mentioned_at", "occurred_start", "occurred_end", "entities", "entity_names", "chunk_id", "proof_count", "tags", "metadata", "consolidated_at", "consolidation_failed_at", "state", "invalidation_reason", "invalidated_at", "edited_at", "updated_at", "source_memory_ids"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -171,6 +172,7 @@ class MemoryUnitListItem(BaseModel):
             "occurred_start": obj.get("occurred_start"),
             "occurred_end": obj.get("occurred_end"),
             "entities": obj.get("entities") if obj.get("entities") is not None else '',
+            "entity_names": obj.get("entity_names"),
             "chunk_id": obj.get("chunk_id"),
             "proof_count": obj.get("proof_count") if obj.get("proof_count") is not None else 1,
             "tags": obj.get("tags"),

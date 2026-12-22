@@ -2295,6 +2295,9 @@ class MemoryGraphTableRow(OpenRowModel):
         default=None, description="Deprecated: formatted event date, kept for backwards compatibility"
     )
     entities: str = Field(default="", description="Comma-separated entity names, 'None' when there are none")
+    entity_names: list[str] = FieldWithDefault(
+        list, description="Entity names, one per item; a name may contain commas"
+    )
     document_id: str | None = Field(default=None, description="Source document ID")
     chunk_id: str | None = Field(default=None, description="Source chunk ID")
     fact_type: str | None = Field(default=None, description="Fact type: world, experience or observation")
@@ -2331,6 +2334,7 @@ class GraphDataResponse(BaseModel):
                         "context": "Work info",
                         "date": "2024-01-15 10:30",
                         "entities": "Alice (PERSON), Google (ORGANIZATION)",
+                        "entity_names": ["Alice (PERSON)", "Google (ORGANIZATION)"],
                     }
                 ],
                 "total_units": 2,
@@ -2433,6 +2437,9 @@ class MemoryUnitListItem(OpenRowModel):
     occurred_start: str | None = Field(default=None, description="Start of the event interval (ISO 8601)")
     occurred_end: str | None = Field(default=None, description="End of the event interval (ISO 8601)")
     entities: str = Field(default="", description="Comma-separated canonical entity names")
+    entity_names: list[str] = FieldWithDefault(
+        list, description="Entity names, one per item; a name may contain commas"
+    )
     chunk_id: str | None = Field(default=None, description="Source chunk ID")
     proof_count: int = Field(default=1, description="How many times the fact was independently seen")
     tags: list[str] = FieldWithDefault(list, description="Tags on this memory unit")
@@ -2465,6 +2472,7 @@ class ListMemoryUnitsResponse(BaseModel):
                         "date": "2024-01-15T10:30:00Z",
                         "fact_type": "world",
                         "entities": "Alice, Google",
+                        "entity_names": ["Alice", "Google"],
                         "state": "valid",
                         "tags": ["user:alice"],
                         "metadata": {"source": "slack", "channel": "engineering"},

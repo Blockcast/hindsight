@@ -13336,6 +13336,10 @@
               "context": "Work info",
               "date": "2024-01-15 10:30",
               "entities": "Alice (PERSON), Google (ORGANIZATION)",
+              "entity_names": [
+                "Alice (PERSON)",
+                "Google (ORGANIZATION)"
+              ],
               "id": "abc12345...",
               "text": "Alice works at Google"
             }
@@ -14493,6 +14497,10 @@
               "context": "Work conversation",
               "date": "2024-01-15T10:30:00Z",
               "entities": "Alice, Google",
+              "entity_names": [
+                "Alice",
+                "Google"
+              ],
               "fact_type": "world",
               "id": "550e8400-e29b-41d4-a716-446655440000",
               "metadata": {
@@ -14991,6 +14999,15 @@
             "description": "Comma-separated entity names, 'None' when there are none",
             "default": ""
           },
+          "entity_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Entity Names",
+            "description": "Entity names, one per item; a name may contain commas",
+            "default": []
+          },
           "document_id": {
             "anyOf": [
               {
@@ -15372,6 +15389,15 @@
             "title": "Entities",
             "description": "Comma-separated canonical entity names",
             "default": ""
+          },
+          "entity_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Entity Names",
+            "description": "Entity names, one per item; a name may contain commas",
+            "default": []
           },
           "chunk_id": {
             "anyOf": [

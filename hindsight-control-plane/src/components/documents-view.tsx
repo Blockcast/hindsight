@@ -573,20 +573,16 @@ function InvalidatedFactsSection({ bankId, documentId }: { bankId: string; docum
                 )}
                 <div className="text-sm text-foreground line-clamp-2">{row.text}</div>
               </div>
-              {row.entities && (
+              {row.entity_names?.length > 0 && (
                 <div className="flex flex-wrap gap-1 mt-1">
-                  {row.entities
-                    .split(", ")
-                    .filter(Boolean)
-                    .slice(0, 6)
-                    .map((e: string, i: number) => (
-                      <span
-                        key={i}
-                        className="text-[10px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground"
-                      >
-                        {e}
-                      </span>
-                    ))}
+                  {row.entity_names.slice(0, 6).map((e: string, i: number) => (
+                    <span
+                      key={i}
+                      className="text-[10px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground"
+                    >
+                      {e}
+                    </span>
+                  ))}
                 </div>
               )}
               {row.occurred_start && (

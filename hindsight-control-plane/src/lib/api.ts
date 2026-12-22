@@ -1327,6 +1327,7 @@ export class ControlPlaneClient {
         occurred_start: string | null;
         occurred_end: string | null;
         entities: string;
+        entity_names: string[];
         chunk_id: string | null;
         proof_count: number;
         tags: string[];

@@ -9088,6 +9088,9 @@ components:
         - context: Work info
           date: 2024-01-15 10:30
           entities: "Alice (PERSON), Google (ORGANIZATION)"
+          entity_names:
+          - Alice (PERSON)
+          - Google (ORGANIZATION)
           id: abc12345...
           text: Alice works at Google
         total_units: 2
@@ -10130,6 +10133,9 @@ components:
         - context: Work conversation
           date: 2024-01-15T10:30:00Z
           entities: "Alice, Google"
+          entity_names:
+          - Alice
+          - Google
           fact_type: world
           id: 550e8400-e29b-41d4-a716-446655440000
           metadata:
@@ -10514,6 +10520,12 @@ components:
           description: "Comma-separated entity names, 'None' when there are none"
           title: Entities
           type: string
+        entity_names:
+          default: []
+          description: "Entity names, one per item; a name may contain commas"
+          items:
+            type: string
+          type: array
         document_id:
           nullable: true
           type: string
@@ -10684,6 +10696,12 @@ components:
           description: Comma-separated canonical entity names
           title: Entities
           type: string
+        entity_names:
+          default: []
+          description: "Entity names, one per item; a name may contain commas"
+          items:
+            type: string
+          type: array
         chunk_id:
           nullable: true
           type: string

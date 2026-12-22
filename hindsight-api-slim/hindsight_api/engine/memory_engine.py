@@ -2810,6 +2810,7 @@ def _assemble_graph_data(
                 if row["event_date"]
                 else "N/A",  # Deprecated, kept for backwards compatibility
                 "entities": ", ".join(entities) if entities else "None",
+                "entity_names": entities,
                 "document_id": row["document_id"],
                 "chunk_id": row["chunk_id"] if row["chunk_id"] else None,
                 "fact_type": row["fact_type"],

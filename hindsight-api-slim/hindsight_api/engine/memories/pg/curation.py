@@ -303,6 +303,7 @@ async def list_memory_units(
                 "occurred_start": row["occurred_start"].isoformat() if row["occurred_start"] else None,
                 "occurred_end": row["occurred_end"].isoformat() if row["occurred_end"] else None,
                 "entities": ", ".join(entities) if entities else "",
+                "entity_names": entities,
                 "chunk_id": row["chunk_id"] if row["chunk_id"] else None,
                 "proof_count": row["proof_count"] if row["proof_count"] is not None else 1,
                 "tags": list(row["tags"]) if row["tags"] else [],

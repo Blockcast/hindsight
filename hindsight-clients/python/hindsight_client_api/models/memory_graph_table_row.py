@@ -34,13 +34,14 @@ class MemoryGraphTableRow(BaseModel):
     mentioned_at: Optional[StrictStr] = None
     var_date: Optional[StrictStr] = Field(default=None, alias="date")
     entities: Optional[StrictStr] = Field(default='', description="Comma-separated entity names, 'None' when there are none")
+    entity_names: Optional[List[StrictStr]] = Field(default=None, description="Entity names, one per item; a name may contain commas")
     document_id: Optional[StrictStr] = None
     chunk_id: Optional[StrictStr] = None
     fact_type: Optional[StrictStr] = None
     tags: Optional[List[StrictStr]] = Field(default=None, description="Tags on this memory unit")
     created_at: Optional[StrictStr] = None
     proof_count: Optional[StrictInt] = None
-    __properties: ClassVar[List[str]] = ["id", "text", "context", "occurred_start", "occurred_end", "mentioned_at", "date", "entities", "document_id", "chunk_id", "fact_type", "tags", "created_at", "proof_count"]
+    __properties: ClassVar[List[str]] = ["id", "text", "context", "occurred_start", "occurred_end", "mentioned_at", "date", "entities", "entity_names", "document_id", "chunk_id", "fact_type", "tags", "created_at", "proof_count"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -146,6 +147,7 @@ class MemoryGraphTableRow(BaseModel):
             "mentioned_at": obj.get("mentioned_at"),
             "date": obj.get("date"),
             "entities": obj.get("entities") if obj.get("entities") is not None else '',
+            "entity_names": obj.get("entity_names"),
             "document_id": obj.get("document_id"),
             "chunk_id": obj.get("chunk_id"),
             "fact_type": obj.get("fact_type"),

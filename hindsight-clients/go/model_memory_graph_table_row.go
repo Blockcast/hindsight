@@ -33,6 +33,8 @@ type MemoryGraphTableRow struct {
 	Date NullableString `json:"date,omitempty"`
 	// Comma-separated entity names, 'None' when there are none
 	Entities *string `json:"entities,omitempty"`
+	// Entity names, one per item; a name may contain commas
+	EntityNames []string `json:"entity_names,omitempty"`
 	DocumentId NullableString `json:"document_id,omitempty"`
 	ChunkId NullableString `json:"chunk_id,omitempty"`
 	FactType NullableString `json:"fact_type,omitempty"`
@@ -362,6 +364,38 @@ func (o *MemoryGraphTableRow) SetEntities(v string) {
 	o.Entities = &v
 }
 
+// GetEntityNames returns the EntityNames field value if set, zero value otherwise.
+func (o *MemoryGraphTableRow) GetEntityNames() []string {
+	if o == nil || IsNil(o.EntityNames) {
+		var ret []string
+		return ret
+	}
+	return o.EntityNames
+}
+
+// GetEntityNamesOk returns a tuple with the EntityNames field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *MemoryGraphTableRow) GetEntityNamesOk() ([]string, bool) {
+	if o == nil || IsNil(o.EntityNames) {
+		return nil, false
+	}
+	return o.EntityNames, true
+}
+
+// HasEntityNames returns a boolean if a field has been set.
+func (o *MemoryGraphTableRow) HasEntityNames() bool {
+	if o != nil && !IsNil(o.EntityNames) {
+		return true
+	}
+
+	return false
+}
+
+// SetEntityNames gets a reference to the given []string and assigns it to the EntityNames field.
+func (o *MemoryGraphTableRow) SetEntityNames(v []string) {
+	o.EntityNames = v
+}
+
 // GetDocumentId returns the DocumentId field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *MemoryGraphTableRow) GetDocumentId() string {
 	if o == nil || IsNil(o.DocumentId.Get()) {
@@ -635,6 +669,9 @@ func (o MemoryGraphTableRow) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Entities) {
 		toSerialize["entities"] = o.Entities
+	}
+	if !IsNil(o.EntityNames) {
+		toSerialize["entity_names"] = o.EntityNames
 	}
 	if o.DocumentId.IsSet() {
 		toSerialize["document_id"] = o.DocumentId.Get()
