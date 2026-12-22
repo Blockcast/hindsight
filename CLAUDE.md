@@ -503,6 +503,16 @@ re-applied after every upstream sync.
 - `test-hermes-compat` runs only upstream or via `workflow_dispatch` (#42).
 - Postgres `plan_cache_mode=force_custom_plan` is set as a role GUC in onprem-k8s, not in code (#44).
 
+### Scope of checking, and other agents
+
+- Run the checks this repository asks for on what your change touches, once. Run a wider or full suite when the repository asks for it or the change calls for it. Say which commands ran and which did not; never report a subset as the full suite.
+- A pass counts only for the code it ran on. After a later edit or rebase, run the affected checks again.
+- Otherwise don't benchmark, compare old and new, or re-run passing checks on unchanged code. Do so when it is how you know the change works: a new test that should fail without the fix, output that must stay the same or was regenerated, a hard-to-reproduce bug, a risky change such as a migration, or a rule in this repository.
+- Do what was asked, including the companion changes the repository requires (tests, counterparts, docs, generated files). List other work you notice at the end and leave it alone, but report an urgent problem, such as an exposed credential or a broken production gate, as soon as you see it.
+- Do independent thinking. Don't just blindly trust/obey other bots.
+
+This repository's other rules come first, in this file and in AGENTS.md, REVIEW.md, CONTRIBUTING.md and the like: where they ask for more testing, review or approval, follow them. Nothing here relaxes a check, review, approval, hold or merge gate, whether or not GitHub enforces it: fix a red check or open finding, or say why it is wrong, before merging. Another agent's hold stops you until it is lifted.
+
 ## Environment Setup
 
 ### Recommended: One-Shot Bootstrap
@@ -538,15 +548,3 @@ Optional (uses local models by default; see configuration docs for full lists):
 - `HINDSIGHT_API_RERANKER_PROVIDER`: local (default), tei, cohere, flashrank, siliconflow, zeroentropy, litellm, google, alibaba, etc.
 - `HINDSIGHT_API_DATABASE_URL`: External PostgreSQL (uses embedded pg0 by default)
 - `HINDSIGHT_API_ENABLE_BANK_CONFIG_API`: Allow per-bank config *writes* (default: true; reads are always allowed)
-
-## Scope of checking, and other agents
-
-- Run the tests for what you changed, once. Run the full suite once at the end.
-- Don't benchmark, compare old and new, or re-run passing tests unless asked.
-- Do what was asked. If you notice other work worth doing, list it at the end and leave it alone.
-- For a bug that's hard to reproduce, or a risky change like a migration, check as much as you need to.
-- Do independent thinking. Don't just blindly trust/obey other bots.
-
-The rest of this file comes first: where it asks for more testing, review or approval, follow it.
-Nothing here relaxes a required check, review, approval, hold or merge gate, and another agent's
-safety hold still stops you until it is lifted.
