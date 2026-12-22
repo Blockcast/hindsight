@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /**
  * The graph hover tooltip is built from retained (user / LLM supplied) content.
- * Markup in any of it must show up as text, never become elements.
+ * Markup in any of it must show up as text, never become elements. It is also
+ * styled by string-building, so bad CSS is dropped without an error.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
@@ -43,6 +44,19 @@ afterEach(() => {
 
 const evil = (field: string) => `<img src=x onerror="alert('${field}')">`;
 
+function hoverFirstNode(container: HTMLElement) {
+  const canvas = container.querySelector("canvas")!;
+  // jsdom lays everything out at 0x0, so the node sits under the pointer at (0, 0).
+  const hover = () =>
+    canvas.dispatchEvent(new MouseEvent("mousemove", { clientX: 0, clientY: 0, bubbles: true }));
+
+  act(() => {
+    hover();
+    frames.shift()!(0); // one frame runs the hit test
+    hover();
+  });
+}
+
 describe("Constellation tooltip", () => {
   it("renders markup in node data as text", () => {
     const shown = ["fact_type", "text", "context", "entity", "tag", "id"].map(evil);
@@ -72,21 +86,34 @@ describe("Constellation tooltip", () => {
         }}
       />
     );
-    const canvas = container.querySelector("canvas")!;
-    // jsdom lays everything out at 0x0, so the node sits under the pointer at (0, 0).
-    const hover = () =>
-      canvas.dispatchEvent(new MouseEvent("mousemove", { clientX: 0, clientY: 0, bubbles: true }));
-
-    act(() => {
-      hover();
-      frames.shift()!(0); // one frame runs the hit test
-      hover();
-    });
+    hoverFirstNode(container);
 
     for (const value of shown) expect(container.textContent).toContain(value);
     for (const value of ["<img src=x>", "<img src=y>", "<img src=z>", "<img src=d>"]) {
       expect(container.textContent).toContain(value);
     }
     expect(container.querySelector("img")).toBeNull();
+  });
+
+  it.each([
+    ["heat (rgb)", {}],
+    ["cluster (hex)", { clusterKeyFn: () => "a", clusterColorFn: () => "#ff8800" }],
+  ])("tints the type badge and tag chips in %s mode", (_mode, props) => {
+    const { container } = render(
+      <Constellation
+        data={{ nodes: [{ id: "n", metadata: { fact_type: "world", tags: ["t"] } }], links: [] }}
+        {...props}
+      />
+    );
+    hoverFirstNode(container);
+
+    const spans = [...container.querySelectorAll("span")];
+    for (const label of ["world", "#t"]) {
+      const chip = spans.find((span) => span.textContent === label)!;
+      // jsdom blanks `background` when `border-radius` follows it, so parse the value alone.
+      const probe = document.createElement("span");
+      probe.style.background = /background:([^;]+)/.exec(chip.getAttribute("style")!)![1];
+      expect(probe.style.background).not.toBe("");
+    }
   });
 });
