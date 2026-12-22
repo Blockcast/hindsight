@@ -39,12 +39,10 @@ jobs:
           image: ghcr.io/vectorize-io/hindsight-control-plane@sha256:f518803353d16e870aee930382e2eaaae965e649adba90a0b57fa4dc93bfd9a1
           ignorefile: .trivyignore-control-plane.yaml
           exitcode: '1'
-        # shortcut: report-only, the image has fixable findings and upgrading
-        # it restarts the database; set '1' when BLO-64699 upgrades it.
         - name: database
-          image: docker.io/pgvector/pgvector@sha256:47af0b65960b14f1c6945aa4ccae37836c632e9a6fe0eea9160936e616e5b2e9
-          ignorefile: ''
-          exitcode: '0'
+          image: docker.io/pgvector/pgvector@sha256:e0b617fffc06dd37323ee99873c7a8683f19f1dce34633670262b0113ce32638
+          ignorefile: .trivyignore-database.yaml
+          exitcode: '1'
 
     steps:
     - uses: actions/checkout@v6
