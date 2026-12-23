@@ -56,9 +56,8 @@ export function EntitiesView() {
   const [selectedEntity, setSelectedEntity] = useState<EntityDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   // Per-entity timeline: every memory linked to the entity (reverse lookup via
-  // the entity_id filter). We intentionally do NOT filter to observations —
-  // entity links live on the source world/experience facts (which carry the
-  // occurred dates the timeline plots); derived observations aren't entity-linked.
+  // the entity_id filter). No type filter: observations that inherit the entity
+  // come back beside their source facts, and the timeline labels them.
   const [entityMemories, setEntityMemories] = useState<MemoryRow[]>([]);
   const [loadingMemories, setLoadingMemories] = useState(false);
   const [selectedMemoryId, setSelectedMemoryId] = useState<string | null>(null);

@@ -161,6 +161,31 @@ async def seeded(memory_no_llm_verify: MemoryEngine):
 
 @pytest.mark.asyncio
 @pytest.mark.memory_backend_incompatible
+async def test_list_memory_units_entity_filter_follows_sources(seeded):
+    """Filtering by entity matches inherited ones, but only for observations with no entity rows of their own."""
+    engine, bank_id = seeded
+    pool = await engine._get_pool()
+    async with pool.acquire() as conn:
+        # No public write gives one observation both its own entity rows and a source.
+        await conn.execute(
+            "UPDATE memory_units SET source_memory_ids = $1::uuid[] WHERE id = $2", [ID_FACT], ID_OBS_DIRECT
+        )
+    entities = await engine.list_entities(bank_id, request_context=RC)
+    entity_ids = {e["canonical_name"]: e["id"] for e in entities["items"]}
+
+    async def listed(name: str) -> set[str]:
+        page = await engine.list_memory_units(bank_id=bank_id, entity_id=entity_ids[name], request_context=RC)
+        assert page["total"] == len(page["items"])
+        return {item["id"] for item in page["items"]}
+
+    assert await listed("HeadClaw") == {ID_FACT, ID_OBS_INHERITED}
+    page = await engine.list_memory_units(bank_id=bank_id, entity_id=entity_ids["HeadClaw"], request_context=RC)
+    assert all("HeadClaw" in item["entities"] for item in page["items"])
+    assert await listed("Reddit") == {ID_OBS_DIRECT}
+
+
+@pytest.mark.asyncio
+@pytest.mark.memory_backend_incompatible
 async def test_recall_includes_inherited_entities_for_observations(seeded):
     """Observation-only recall must surface entities inherited from source memories."""
     engine, bank_id = seeded

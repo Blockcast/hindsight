@@ -30,7 +30,7 @@ from ...search.tags import (
     tag_filter_active,
 )
 from ...time_filter import MEMORY_TIME_FIELDS, build_time_clause
-from .graph import _entity_rows_for_units_sql, _ops_for
+from .graph import _entity_rows_for_units_sql, _ops_for, _unit_ids_for_entity_sql
 
 # list_memory_units counts its total only this far; see the call site.
 _LIST_TOTAL_CAP = 10_000
@@ -63,7 +63,7 @@ async def list_memory_units(
 
     Args:
         conn: Open database connection (the caller owns the transaction).
-        ops: Dialect ops. Unused by this query; part of the interface signature.
+        ops: Dialect ops, for the observation→source entity inheritance shape.
         fq_table: Table-name resolver.
         bank_id: Filter by bank ID
         fact_type: Filter by fact type (world, experience). A list matches any of
@@ -140,12 +140,10 @@ async def list_memory_units(
         query_params.append(document_id)
 
     if entity_id:
-        # Reverse lookup via the stored entity links. Entity links reference live memory units, so
-        # this yields nothing against the invalidated archive (documented on the method).
+        # Includes observations that inherit the entity. Every id it yields is a live unit, so
+        # this matches nothing in the invalidated archive (documented on the method).
         param_count += 1
-        query_conditions.append(
-            f"id IN (SELECT unit_id FROM {fq_table('unit_entities')} WHERE entity_id = ${param_count}::uuid)"
-        )
+        query_conditions.append(f"id IN ({_unit_ids_for_entity_sql(fq_table, ops, param_count)})")
         query_params.append(entity_id)
 
     if search_query:
@@ -263,14 +261,9 @@ async def list_memory_units(
     # Get entity information for these units
     if units:
         unit_ids = [row["id"] for row in units]
+        # Same helper as get_memory_unit, so an observation inherits its sources' entities here too.
         unit_entities = await conn.fetch(
-            f"""
-            SELECT ue.unit_id, e.canonical_name
-            FROM {fq_table("unit_entities")} ue
-            JOIN {fq_table("entities")} e ON ue.entity_id = e.id
-            WHERE ue.unit_id = ANY($1::uuid[])
-            ORDER BY ue.unit_id, e.canonical_name
-        """,
+            _entity_rows_for_units_sql(ops=ops, fq_table=fq_table, unit_ids_placeholder=1),
             unit_ids,
         )
     else:
