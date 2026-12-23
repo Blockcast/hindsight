@@ -97,3 +97,12 @@ async def test_source_facts_are_absent_unless_asked_for(client, observed_bank):
     response = await client.arecall(bank_id=observed_bank, query=QUERY, types=["observation"])
 
     assert response.source_facts is None
+
+
+async def test_listing_and_reading_an_observation_name_the_same_entities(client, observed_bank):
+    """An observation holds no entity rows of its own; both reads inherit them from its sources."""
+    listing = await client.memory.list_memories(observed_bank, limit=100)
+    [listed] = [m for m in listing.items if m.fact_type == "observation"]
+    read = await client.memory.get_memory(observed_bank, listed.id)
+
+    assert listed.entities.split(", ") == sorted(read["entities"]) == ["Alice", "Berlin"]

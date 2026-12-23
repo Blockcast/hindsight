@@ -220,3 +220,18 @@ async def test_get_memory_unit_inherits_observation_entities(seeded):
     assert "Reddit" in direct["entities"], (
         f"Direct unit_entities link must still resolve via get_memory_unit; got {direct['entities']}"
     )
+
+
+@pytest.mark.asyncio
+@pytest.mark.memory_backend_incompatible
+async def test_list_memory_units_entities_match_get_memory_unit(seeded):
+    """The list read must show the same entities as the single read, inherited ones included."""
+    engine, bank_id = seeded
+
+    listed = await engine.list_memory_units(bank_id=bank_id, request_context=RC)
+    by_id = {item["id"]: item["entities"] for item in listed["items"]}
+
+    assert by_id[ID_OBS_INHERITED] == "HeadClaw, waitlist users"
+    for unit_id in (ID_FACT, ID_OBS_INHERITED, ID_OBS_DIRECT):
+        single = await engine.get_memory_unit(memory_id=unit_id, bank_id=bank_id, request_context=RC)
+        assert by_id[unit_id] == ", ".join(single["entities"])
