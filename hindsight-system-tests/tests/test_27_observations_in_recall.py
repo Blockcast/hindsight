@@ -44,6 +44,18 @@ async def observed_bank(client, llm, bank_id, settled) -> str:
     return bank_id
 
 
+async def test_listing_by_an_entity_finds_the_observations_that_inherit_it(client, observed_bank):
+    """An observation holds no entity rows of its own, so the filter has to follow its sources."""
+    entities = await client.entities.list_entities(observed_bank)
+    [berlin_id] = [e.id for e in entities.items if e.canonical_name == "Berlin"]
+
+    listing = await client.memory.list_memories(observed_bank, type="observation", entity_id=berlin_id)
+
+    assert [m.text for m in listing.items] == [OBSERVATION]
+    assert "Berlin" in listing.items[0].entities
+    assert listing.total == 1
+
+
 async def test_by_default_the_synthesis_and_its_evidence_both_come_back(client, observed_bank):
     """The duplication the next test removes — worth pinning so the default is a
     deliberate choice rather than an accident."""

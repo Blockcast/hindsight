@@ -438,6 +438,36 @@ def _entity_rows_for_units_sql(
     return f"({direct}) UNION ({inherited}) ORDER BY canonical_name"
 
 
+def _unit_ids_for_entity_sql(
+    fq_table: Callable[[str], str],
+    ops: Any,
+    entity_id_placeholder: int,
+) -> str:
+    """SQL SELECT of the unit ids that carry one entity: the reverse of
+    :func:`_entity_rows_for_units_sql`, with the same inheritance rule.
+    """
+    ue = fq_table("unit_entities")
+    direct = f"SELECT unit_id FROM {ue} WHERE entity_id = ${entity_id_placeholder}::uuid"
+
+    if ops.uses_observation_sources_table:
+        inherited = (
+            f"SELECT os.observation_id FROM {fq_table('observation_sources')} os "
+            f"WHERE os.source_id IN ({direct}) "
+            f"AND NOT EXISTS (SELECT 1 FROM {ue} d WHERE d.unit_id = os.observation_id)"
+        )
+    else:
+        # One GIN probe per source: a single `source_memory_ids && ARRAY(...)` took 22s for
+        # an entity on 20k units.
+        inherited = (
+            f"SELECT obs.id FROM {ue} src "
+            f"JOIN {fq_table('memory_units')} obs ON obs.source_memory_ids @> ARRAY[src.unit_id] "
+            f"WHERE src.entity_id = ${entity_id_placeholder}::uuid AND obs.fact_type = 'observation' "
+            f"AND NOT EXISTS (SELECT 1 FROM {ue} d WHERE d.unit_id = obs.id)"
+        )
+
+    return f"{direct} UNION ALL {inherited}"
+
+
 async def entities_for_units(
     *,
     conn: DatabaseConnection,

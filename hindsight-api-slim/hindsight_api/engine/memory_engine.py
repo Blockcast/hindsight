@@ -13732,7 +13732,8 @@ class MemoryEngine(MemoryEngineInterface):
             search_query: Full-text search query (searches text and context fields)
             document_id: Optional filter to a single source document.
             entity_id: Optional filter to memory units linked to this entity ID
-                (via the stored ``unit_entities`` links, not text/semantic match).
+                (via the stored ``unit_entities`` links, not text/semantic match;
+                observations also match on the entities they inherit from sources).
                 Note: entity links reference live memory units only, so combining
                 ``entity_id`` with ``state='invalidated'`` returns no results — the
                 archive carries no entity links.
