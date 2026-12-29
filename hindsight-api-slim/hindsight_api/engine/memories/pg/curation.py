@@ -63,7 +63,7 @@ async def list_memory_units(
 
     Args:
         conn: Open database connection (the caller owns the transaction).
-        ops: Dialect ops. Unused by this query; part of the interface signature.
+        ops: Dialect ops, for the observation→source entity inheritance shape.
         fq_table: Table-name resolver.
         bank_id: Filter by bank ID
         fact_type: Filter by fact type (world, experience). A list matches any of
@@ -263,14 +263,9 @@ async def list_memory_units(
     # Get entity information for these units
     if units:
         unit_ids = [row["id"] for row in units]
+        # Same helper as get_memory_unit, so an observation inherits its sources' entities here too.
         unit_entities = await conn.fetch(
-            f"""
-            SELECT ue.unit_id, e.canonical_name
-            FROM {fq_table("unit_entities")} ue
-            JOIN {fq_table("entities")} e ON ue.entity_id = e.id
-            WHERE ue.unit_id = ANY($1::uuid[])
-            ORDER BY ue.unit_id, e.canonical_name
-        """,
+            _entity_rows_for_units_sql(ops=ops, fq_table=fq_table, unit_ids_placeholder=1),
             unit_ids,
         )
     else:
