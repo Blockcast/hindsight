@@ -839,22 +839,26 @@ async def any_memory_updated_since_batch(
         )
         fact_type_clause = "AND (s.fact_types IS NULL OR mu.fact_type = ANY(s.fact_types))"
         if key.indexable:
-            # The tag predicate is the only index-eligible filter, deliberately: the
-            # time comparison rides inside the aggregate so the planner reaches the
-            # GIN index on `tags` and touches only the scope's own rows. `bool_or`
-            # over an empty set is NULL, hence the COALESCE — unlike `LIMIT 1`,
-            # which simply yields no row.
+            # One pass over the rows written since the OLDEST scope watermark
+            # (`idx_memory_units_bank_updated_at`), joined to the scope set and grouped
+            # by scope. The per-scope LATERAL form ran one bitmap heap scan per scope
+            # (190 loops, 137k heap blocks, 12-16 s/call on the shared volume,
+            # BLO-69627). shortcut: cost scales with rows newer than the oldest scope
+            # watermark, so one very stale scope widens the pass for all; the caller's
+            # bank-wide watermark check bounds it in the common case.
             sql = f"""
-            SELECT s.scope_key, COALESCE(h.hit, false) AS stale
+            SELECT s.scope_key, COALESCE(bool_or(mu.updated_at IS NOT NULL), false) AS stale
             {scope_set}
-            LEFT JOIN LATERAL (
-                SELECT bool_or(mu.updated_at > s.since) AS hit
-                FROM {table} mu
-                WHERE mu.bank_id = $1
-                  {tag_clause}
-                  {fact_type_clause}
-            ) h ON TRUE
+            LEFT JOIN (
+                SELECT tags, fact_type, updated_at
+                FROM {table}
+                WHERE bank_id = $1 AND updated_at > $3
+            ) mu ON mu.updated_at > s.since
+              {tag_clause}
+              {fact_type_clause}
+            GROUP BY s.scope_key
             """
+            args: tuple = (bank_id, json.dumps(payload), min(_as_utc(sc.since) for sc in group))
         else:
             sql = f"""
             SELECT s.scope_key, (h.hit IS NOT NULL) AS stale
@@ -870,7 +874,8 @@ async def any_memory_updated_since_batch(
                 LIMIT 1
             ) h ON TRUE
             """
-        rows = await conn.fetch(sql, bank_id, json.dumps(payload))
+            args = (bank_id, json.dumps(payload))
+        rows = await conn.fetch(sql, *args)
         results.update({row["scope_key"]: row["stale"] for row in rows})
 
     return results
