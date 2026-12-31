@@ -736,29 +736,30 @@ async def any_memory_updated_since_batch(
     plan however many pages it covers.
 
     Which of the two shapes a group gets is :func:`any_memory_updated_since`'s
-    decision, made per group here — the aggregate over the tag index for scopes
-    whose clause that index can serve, the time-ordered ``LIMIT 1`` for the rest.
+    decision, made per group here — one grouped pass over the rows newer than the
+    oldest scope watermark for scopes whose clause is indexable, the time-ordered
+    ``LIMIT 1`` LATERAL for the rest.
     Read that docstring first; what follows is what the *batched* form adds.
 
     Three details in the SQL are load-bearing:
 
-    * ``ORDER BY mu.updated_at DESC`` inside the ``LIMIT 1`` LATERAL. It does not
-      change the answer — we only ask whether a row exists — but without it the
-      planner estimates the ``LIMIT 1`` will be satisfied early, picks a sequential
-      scan, and the whole point is lost (measured: 13 ms per scope instead of
-      0.03 ms). It makes the ``(bank_id, updated_at DESC)`` index the obvious way
-      to run the join, which is the cheapest **when the scope has a match** — and
-      a walk to the end of the index when it does not. That is the cost the other
-      shape exists to avoid, and for the modes still on this one it is the
-      caller's bank-wide watermark check that keeps them off it.
-    * ``COALESCE(h.hit, false)`` in the aggregate shape against
-      ``(h.hit IS NOT NULL)`` in the other. A ``LIMIT 1`` LATERAL yields no row for
-      a scope with no match; ``bool_or`` yields one row holding NULL. Projecting
-      either as "not stale" is the same answer, but only if each is spelled for its
-      own shape — read the wrong way round, every quiet scope reports stale.
-    * ``LEFT JOIN LATERAL`` rather than a correlated ``EXISTS``. A scalar subquery
-      over a function scan gets no useful row estimate and falls back to a
-      sequential scan for the same reason.
+    * ``ORDER BY mu.updated_at DESC`` inside the ``LIMIT 1`` LATERAL (the non-indexable
+      shape only). It does not change the answer — we only ask whether a row exists —
+      but without it the planner estimates the ``LIMIT 1`` will be satisfied early,
+      picks a sequential scan, and the whole point is lost (measured: 13 ms per scope
+      instead of 0.03 ms). It makes the ``(bank_id, updated_at DESC)`` index the
+      obvious way to run the join, which is the cheapest **when the scope has a
+      match** — and a walk to the end of the index when it does not. For the modes
+      still on this shape it is the caller's bank-wide watermark check that keeps
+      them off the bad case.
+    * ``COALESCE(bool_or(mu.updated_at IS NOT NULL), false)`` in the grouped shape
+      against ``(h.hit IS NOT NULL)`` in the LATERAL one. The grouped LEFT JOIN yields
+      one row per scope, NULL-padded when nothing matches, so ``bool_or`` is false;
+      the ``LIMIT 1`` LATERAL yields no row for a scope with no match. Each is spelled
+      for its own shape — read the wrong way round, every quiet scope reports stale.
+    * The indexable shape is a plain LEFT JOIN of the scope set to one subquery over
+      rows newer than the oldest watermark, NOT a per-scope LATERAL: the LATERAL form
+      ran one bitmap heap scan per scope (BLO-69627). Do not restore it.
 
     Compound ``tag_groups`` scopes cannot be expressed against a joined row, so
     they fall back to one :func:`any_memory_updated_since` each — they are rare,
@@ -839,22 +840,26 @@ async def any_memory_updated_since_batch(
         )
         fact_type_clause = "AND (s.fact_types IS NULL OR mu.fact_type = ANY(s.fact_types))"
         if key.indexable:
-            # The tag predicate is the only index-eligible filter, deliberately: the
-            # time comparison rides inside the aggregate so the planner reaches the
-            # GIN index on `tags` and touches only the scope's own rows. `bool_or`
-            # over an empty set is NULL, hence the COALESCE — unlike `LIMIT 1`,
-            # which simply yields no row.
+            # One pass over the rows written since the OLDEST scope watermark
+            # (`idx_memory_units_bank_updated_at`), joined to the scope set and grouped
+            # by scope. The per-scope LATERAL form ran one bitmap heap scan per scope
+            # (190 loops, 137k heap blocks, 12-16 s/call on the shared volume,
+            # BLO-69627). shortcut: cost scales with rows newer than the oldest scope
+            # watermark, so one very stale scope widens the pass for all; the caller's
+            # bank-wide watermark check bounds it in the common case.
             sql = f"""
-            SELECT s.scope_key, COALESCE(h.hit, false) AS stale
+            SELECT s.scope_key, COALESCE(bool_or(mu.updated_at IS NOT NULL), false) AS stale
             {scope_set}
-            LEFT JOIN LATERAL (
-                SELECT bool_or(mu.updated_at > s.since) AS hit
-                FROM {table} mu
-                WHERE mu.bank_id = $1
-                  {tag_clause}
-                  {fact_type_clause}
-            ) h ON TRUE
+            LEFT JOIN (
+                SELECT tags, fact_type, updated_at
+                FROM {table}
+                WHERE bank_id = $1 AND updated_at > $3
+            ) mu ON mu.updated_at > s.since
+              {tag_clause}
+              {fact_type_clause}
+            GROUP BY s.scope_key
             """
+            args: tuple = (bank_id, json.dumps(payload), min(_as_utc(sc.since) for sc in group))
         else:
             sql = f"""
             SELECT s.scope_key, (h.hit IS NOT NULL) AS stale
@@ -870,7 +875,8 @@ async def any_memory_updated_since_batch(
                 LIMIT 1
             ) h ON TRUE
             """
-        rows = await conn.fetch(sql, bank_id, json.dumps(payload))
+            args = (bank_id, json.dumps(payload))
+        rows = await conn.fetch(sql, *args)
         results.update({row["scope_key"]: row["stale"] for row in rows})
 
     return results
